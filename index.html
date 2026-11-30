@@ -44,6 +44,7 @@
         </a>
 
         <nav class="site-nav" aria-label="Primary">
+          <a class="nav-link" href="#live-data">Live Data</a>
           <a class="nav-link" href="#workbench">Token Workbench</a>
           <a class="nav-link" href="#notes">Local Notes</a>
           <a
@@ -90,17 +91,20 @@
     <main id="main-content">
       <section class="hero" id="top">
         <div class="container">
-          <p class="hero-eyebrow">HTML · CSS · Vanilla JS</p>
+          <p class="hero-eyebrow">HTML · CSS · Vanilla JS · JSON</p>
           <h1 class="hero-title">Fast, focused interfaces without a build step.</h1>
           <p class="hero-lead">
-            A minimal static web demo hosted on GitHub Pages. Explore live CSS custom properties,
-            accessible theme switching, and client-side persistence written purely with standard
-            browser APIs.
+            A minimal static web demo hosted on GitHub Pages. Explore live JSON polling, interactive
+            CSS custom properties, accessible theme switching, and client-side persistence written
+            purely with standard browser APIs.
           </p>
 
           <div class="hero-actions">
-            <a class="btn btn-primary" href="#workbench" id="cta-workbench">
-              Open Token Workbench
+            <a class="btn btn-primary" href="#live-data" id="cta-live-data">
+              View Live JSON Feed
+            </a>
+            <a class="btn btn-secondary" href="#workbench" id="cta-workbench">
+              Token Workbench
             </a>
             <a
               class="btn btn-secondary"
@@ -116,11 +120,11 @@
           <dl class="spec-strip">
             <div class="spec-item">
               <dt class="spec-label">Dependencies</dt>
-              <dd class="spec-value" style="margin: 0">0 packages · 3 core files</dd>
+              <dd class="spec-value" style="margin: 0">0 packages · 4 core files</dd>
             </div>
             <div class="spec-item">
-              <dt class="spec-label">Styling</dt>
-              <dd class="spec-value" style="margin: 0">Custom properties &amp; fluid scale</dd>
+              <dt class="spec-label">Live Data</dt>
+              <dd class="spec-value" style="margin: 0">Polls data.json every 3s</dd>
             </div>
             <div class="spec-item">
               <dt class="spec-label">Hosting</dt>
@@ -130,11 +134,93 @@
         </div>
       </section>
 
+      <section class="section" id="live-data" aria-labelledby="live-data-heading">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <p class="section-kicker">01 · Live JSON Feed</p>
+              <h2 class="section-title" id="live-data-heading">Auto-Polling Data from data.json</h2>
+              <p class="section-desc">
+                Fetches <code>data.json</code> every 3 seconds with cache-busting and refreshes the
+                view automatically whenever the file changes.
+              </p>
+            </div>
+          </div>
+
+          <div class="panel feed-panel" id="feed-panel">
+            <div class="feed-toolbar">
+              <div class="feed-meta">
+                <span class="feed-pill" id="poll-state">Polling every 3s</span>
+                <span class="feed-meta-text" id="poll-counter">Poll #0</span>
+                <span class="feed-meta-text" id="poll-last-checked">Checking…</span>
+                <span class="copy-status" id="poll-change-notice" aria-live="polite"></span>
+              </div>
+
+              <div class="feed-controls">
+                <div class="filter-group" role="group" aria-label="Data view mode">
+                  <button
+                    type="button"
+                    class="filter-btn"
+                    id="feed-view-formatted"
+                    data-feed-view="formatted"
+                    aria-pressed="true"
+                  >
+                    Formatted
+                  </button>
+                  <button
+                    type="button"
+                    class="filter-btn"
+                    id="feed-view-raw"
+                    data-feed-view="raw"
+                    aria-pressed="false"
+                  >
+                    Raw JSON
+                  </button>
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm" id="poll-toggle-btn">
+                  Pause
+                </button>
+                <button type="button" class="btn btn-ghost" id="poll-refresh-btn">
+                  Refresh Now
+                </button>
+              </div>
+            </div>
+
+            <div class="feed-error" id="feed-error" role="alert" hidden></div>
+
+            <div class="feed-body" id="feed-formatted-view">
+              <div class="feed-summary-row">
+                <div>
+                  <h3 class="feed-title" id="feed-title">Loading data.json…</h3>
+                  <p class="feed-subtitle" id="feed-updated-at"></p>
+                </div>
+                <div class="feed-badges">
+                  <span class="preview-tag" id="feed-status">—</span>
+                  <span class="control-output" id="feed-version">v—</span>
+                </div>
+              </div>
+
+              <dl class="feed-metrics" id="feed-metrics"></dl>
+
+              <ul class="feed-items" id="feed-items"></ul>
+            </div>
+
+            <div class="feed-raw-wrap" id="feed-raw-view" hidden>
+              <div class="code-block-header">
+                <span>data.json</span>
+                <a href="data.json" target="_blank" rel="noopener noreferrer">Open file</a>
+              </div>
+              <pre class="code-pre"><code id="feed-raw-json"></code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section class="section" id="workbench" aria-labelledby="workbench-heading">
         <div class="container">
           <div class="section-header">
             <div>
-              <p class="section-kicker">01 · Interactive CSS</p>
+              <p class="section-kicker">02 · Interactive CSS</p>
               <h2 class="section-title" id="workbench-heading">Live Design Token Workbench</h2>
               <p class="section-desc">
                 Adjust the controls below to update the page’s CSS custom properties in real time,
@@ -268,7 +354,7 @@
         <div class="container">
           <div class="section-header">
             <div>
-              <p class="section-kicker">02 · Vanilla State</p>
+              <p class="section-kicker">03 · Vanilla State</p>
               <h2 class="section-title" id="notes-heading">Client-Side Scratchpad</h2>
               <p class="section-desc">
                 A lightweight checklist persisted in <code>localStorage</code>. Add items, filter by

@@ -8,14 +8,17 @@ A clean, zero-dependency static HTML, CSS, and JavaScript demo page hosted on Gi
 
 ## Features
 
-- **Semantic HTML5** with accessible landmarks, keyboard navigation, and SEO metadata (`index.html`).
-- **Design Token CSS** using custom properties, fluid responsive layout, and automatic light/dark theming (`styles.css`).
-- **Vanilla JavaScript** powering a live CSS token workbench, clipboard copy, keyboard shortcut (`T` to toggle theme), and a `localStorage`-persisted scratchpad (`app.js`).
+- **Live JSON Feed (`data.json`)** — Automatically polls `data.json` every 3 seconds using cache-busted `fetch()`, highlights changes when data updates, and supports pause/resume, manual refresh, and a Formatted / Raw JSON toggle.
+- **Semantic HTML5 (`index.html`)** — Accessible landmarks, keyboard navigation, and SEO metadata.
+- **Design Token CSS (`styles.css`)** — Custom properties, fluid responsive layout, and automatic/manual light & dark theming.
+- **Vanilla JavaScript (`app.js`)** — Live CSS token workbench with clipboard export, keyboard theme shortcut (`T`), and a `localStorage`-persisted scratchpad.
 
 ## Local Preview
 
-Open `index.html` directly in a browser, or run any static file server:
+Because browsers restrict `fetch()` on `file://` URLs, serve the folder with any static HTTP server:
 
 ```bash
 python3 -m http.server 8000
 ```
+
+Then open `http://localhost:8000`.

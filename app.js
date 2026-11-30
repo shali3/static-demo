@@ -335,4 +335,238 @@
   });
 
   renderNotes();
+
+  /* ------------------------------------------------------------------------
+     Live JSON Feed (Polls data.json every 3 seconds)
+     ------------------------------------------------------------------------ */
+  const POLL_INTERVAL_MS = 3000;
+  const DATA_URL = "data.json";
+
+  const feedPanel = document.getElementById("feed-panel");
+  const pollState = document.getElementById("poll-state");
+  const pollCounter = document.getElementById("poll-counter");
+  const pollLastChecked = document.getElementById("poll-last-checked");
+  const pollChangeNotice = document.getElementById("poll-change-notice");
+  const pollToggleBtn = document.getElementById("poll-toggle-btn");
+  const pollRefreshBtn = document.getElementById("poll-refresh-btn");
+  const feedError = document.getElementById("feed-error");
+  const feedTitle = document.getElementById("feed-title");
+  const feedUpdatedAt = document.getElementById("feed-updated-at");
+  const feedStatus = document.getElementById("feed-status");
+  const feedVersion = document.getElementById("feed-version");
+  const feedMetrics = document.getElementById("feed-metrics");
+  const feedItems = document.getElementById("feed-items");
+  const feedRawJson = document.getElementById("feed-raw-json");
+  const feedFormattedView = document.getElementById("feed-formatted-view");
+  const feedRawView = document.getElementById("feed-raw-view");
+  const feedViewBtns = Array.from(document.querySelectorAll("[data-feed-view]"));
+
+  let pollCount = 0;
+  let isPolling = true;
+  let pollTimerId = null;
+  let isFetching = false;
+  let lastRawPayload = null;
+  let highlightTimerId = null;
+
+  function formatTimestamp(isoString) {
+    if (!isoString) return "";
+    const date = new Date(isoString);
+    if (Number.isNaN(date.getTime())) return String(isoString);
+    return date.toLocaleString(undefined, {
+      dateStyle: "medium",
+      timeStyle: "short",
+    });
+  }
+
+  function formatClock(date) {
+    return date.toLocaleTimeString(undefined, {
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+    });
+  }
+
+  function updatePollBadge(mode) {
+    pollState.classList.remove("is-paused", "is-error");
+    if (mode === "paused") {
+      pollState.textContent = "Polling paused";
+      pollState.classList.add("is-paused");
+    } else if (mode === "error") {
+      pollState.textContent = "Fetch error · retrying";
+      pollState.classList.add("is-error");
+    } else {
+      pollState.textContent = "Polling every 3s";
+    }
+  }
+
+  function renderFeed(data, rawText) {
+    feedTitle.textContent = data.title || "Live JSON Feed";
+    feedUpdatedAt.textContent = data.updatedAt
+      ? `Data timestamp: ${formatTimestamp(data.updatedAt)}`
+      : "No timestamp provided";
+    feedStatus.textContent = data.status ? String(data.status) : "unknown";
+    feedVersion.textContent = data.version ? `v${data.version}` : "JSON";
+
+    feedMetrics.innerHTML = "";
+    const metrics = Array.isArray(data.metrics) ? data.metrics : [];
+    metrics.forEach((metric) => {
+      const card = document.createElement("div");
+      card.className = "feed-metric-card";
+
+      const dt = document.createElement("dt");
+      dt.className = "feed-metric-label";
+      dt.textContent = metric.label || "Metric";
+
+      const ddVal = document.createElement("dd");
+      ddVal.className = "feed-metric-value";
+      ddVal.textContent = metric.value != null ? String(metric.value) : "—";
+
+      card.append(dt, ddVal);
+
+      if (metric.detail) {
+        const ddDetail = document.createElement("dd");
+        ddDetail.className = "feed-metric-detail";
+        ddDetail.textContent = String(metric.detail);
+        card.append(ddDetail);
+      }
+
+      feedMetrics.appendChild(card);
+    });
+    feedMetrics.hidden = metrics.length === 0;
+
+    feedItems.innerHTML = "";
+    const items = Array.isArray(data.items) ? data.items : [];
+    items.forEach((item) => {
+      const li = document.createElement("li");
+      li.className = "feed-item";
+
+      const top = document.createElement("div");
+      top.className = "feed-item-top";
+
+      const left = document.createElement("div");
+      left.className = "feed-item-left";
+
+      if (item.category) {
+        const badge = document.createElement("span");
+        badge.className = "preview-tag";
+        badge.textContent = String(item.category);
+        left.appendChild(badge);
+      }
+
+      const title = document.createElement("h4");
+      title.className = "feed-item-title";
+      title.textContent = item.title || "Untitled entry";
+      left.appendChild(title);
+
+      top.appendChild(left);
+
+      if (item.timestamp) {
+        const time = document.createElement("span");
+        time.className = "feed-item-time";
+        time.textContent = formatTimestamp(item.timestamp);
+        top.appendChild(time);
+      }
+
+      li.appendChild(top);
+
+      if (item.summary) {
+        const summary = document.createElement("p");
+        summary.className = "feed-item-summary";
+        summary.textContent = String(item.summary);
+        li.appendChild(summary);
+      }
+
+      feedItems.appendChild(li);
+    });
+
+    try {
+      feedRawJson.textContent = JSON.stringify(data, null, 2);
+    } catch {
+      feedRawJson.textContent = rawText;
+    }
+  }
+
+  function scheduleNextPoll() {
+    clearTimeout(pollTimerId);
+    if (!isPolling) return;
+    pollTimerId = setTimeout(pollFeed, POLL_INTERVAL_MS);
+  }
+
+  async function pollFeed() {
+    if (isFetching) return;
+    isFetching = true;
+
+    try {
+      const response = await fetch(`${DATA_URL}?_=${Date.now()}`, {
+        cache: "no-store",
+        headers: { Accept: "application/json" },
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status} ${response.statusText}`);
+      }
+
+      const rawText = await response.text();
+      const parsed = JSON.parse(rawText);
+
+      pollCount += 1;
+      pollCounter.textContent = `Poll #${pollCount}`;
+      pollLastChecked.textContent = `Checked ${formatClock(new Date())}`;
+      feedError.hidden = true;
+      updatePollBadge(isPolling ? "active" : "paused");
+
+      if (rawText !== lastRawPayload) {
+        const isSubsequentUpdate = lastRawPayload !== null;
+        lastRawPayload = rawText;
+        renderFeed(parsed, rawText);
+
+        if (isSubsequentUpdate) {
+          announce(pollChangeNotice, `Updated at ${formatClock(new Date())}`);
+          feedPanel.classList.add("is-updated");
+          clearTimeout(highlightTimerId);
+          highlightTimerId = setTimeout(() => {
+            feedPanel.classList.remove("is-updated");
+          }, 1400);
+        }
+      }
+    } catch (err) {
+      pollCount += 1;
+      pollCounter.textContent = `Poll #${pollCount}`;
+      pollLastChecked.textContent = `Failed ${formatClock(new Date())}`;
+      feedError.textContent = `Could not load ${DATA_URL} (${err.message}). Retrying every 3 seconds.`;
+      feedError.hidden = false;
+      updatePollBadge(isPolling ? "error" : "paused");
+    } finally {
+      isFetching = false;
+      scheduleNextPoll();
+    }
+  }
+
+  pollToggleBtn.addEventListener("click", () => {
+    isPolling = !isPolling;
+    pollToggleBtn.textContent = isPolling ? "Pause" : "Resume";
+    updatePollBadge(isPolling ? "active" : "paused");
+    if (isPolling) {
+      pollFeed();
+    } else {
+      clearTimeout(pollTimerId);
+    }
+  });
+
+  pollRefreshBtn.addEventListener("click", () => {
+    clearTimeout(pollTimerId);
+    pollFeed();
+  });
+
+  feedViewBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const mode = btn.dataset.feedView;
+      const showRaw = mode === "raw";
+      feedFormattedView.hidden = showRaw;
+      feedRawView.hidden = !showRaw;
+      feedViewBtns.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+    });
+  });
+
+  pollFeed();
 })();

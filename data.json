@@ -1,0 +1,46 @@
+{
+  "title": "Project Status & Updates",
+  "status": "operational",
+  "version": "1.1.0",
+  "updatedAt": "2026-11-30T10:26:00Z",
+  "metrics": [
+    {
+      "label": "Deployment",
+      "value": "GitHub Pages",
+      "detail": "Served from main branch"
+    },
+    {
+      "label": "Poll Interval",
+      "value": "3 seconds",
+      "detail": "Cache-busted fetch()"
+    },
+    {
+      "label": "Architecture",
+      "value": "Zero Build",
+      "detail": "Static HTML, CSS, JS & JSON"
+    }
+  ],
+  "items": [
+    {
+      "id": "update-3",
+      "category": "Feature",
+      "title": "Live JSON polling enabled",
+      "timestamp": "2026-11-30T10:26:00Z",
+      "summary": "The page now fetches data.json every 3 seconds and updates the UI automatically whenever the file changes."
+    },
+    {
+      "id": "update-2",
+      "category": "Interactive",
+      "title": "Design token workbench published",
+      "timestamp": "2026-11-30T10:21:00Z",
+      "summary": "Adjust accent hue, border radius, and type scale in real time and copy the generated CSS tokens."
+    },
+    {
+      "id": "update-1",
+      "category": "Release",
+      "title": "Initial static site live on GitHub Pages",
+      "timestamp": "2026-11-30T10:20:00Z",
+      "summary": "Deployed the baseline semantic HTML, custom-property CSS, and vanilla JavaScript scratchpad."
+    }
+  ]
+}
