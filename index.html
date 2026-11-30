@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Static Demo — Clean HTML, CSS &amp; JavaScript</title>
+    <meta
+      name="description"
+      content="A clean, zero-dependency static HTML, CSS, and JavaScript demonstration featuring a live CSS token workbench, accessible theming, and local state persistence."
+    />
+    <meta property="og:title" content="Static Demo — Clean HTML, CSS &amp; JavaScript" />
+    <meta
+      property="og:description"
+      content="Zero-dependency static web page built with semantic HTML, custom-property CSS, and vanilla JavaScript."
+    />
+    <meta property="og:type" content="website" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <script>
+      // Apply saved or system color scheme before first paint to avoid flicker
+      (function () {
+        var saved = localStorage.getItem("static-demo-theme");
+        var prefersDark =
+          window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        if (saved === "dark" || (!saved && prefersDark)) {
+          document.documentElement.setAttribute("data-theme", "dark");
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="#top" id="brand-link">
+          <span class="brand-mark" aria-hidden="true">S</span>
+          <span>static-demo</span>
+        </a>
+
+        <nav class="site-nav" aria-label="Primary">
+          <a class="nav-link" href="#workbench">Token Workbench</a>
+          <a class="nav-link" href="#notes">Local Notes</a>
+          <a
+            class="nav-link"
+            href="https://github.com/shali3/static-demo"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub
+          </a>
+          <button
+            type="button"
+            class="theme-toggle"
+            id="theme-toggle"
+            aria-pressed="false"
+            aria-label="Toggle color theme"
+          >
+            <svg
+              id="theme-icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2"></path>
+              <path d="M12 20v2"></path>
+              <path d="m4.93 4.93 1.41 1.41"></path>
+              <path d="m17.66 17.66 1.41 1.41"></path>
+              <path d="M2 12h2"></path>
+              <path d="M20 12h2"></path>
+              <path d="m6.34 17.66-1.41 1.41"></path>
+              <path d="m19.07 4.93-1.41 1.41"></path>
+            </svg>
+            <span id="theme-label">Dark</span>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main-content">
+      <section class="hero" id="top">
+        <div class="container">
+          <p class="hero-eyebrow">HTML · CSS · Vanilla JS</p>
+          <h1 class="hero-title">Fast, focused interfaces without a build step.</h1>
+          <p class="hero-lead">
+            A minimal static web demo hosted on GitHub Pages. Explore live CSS custom properties,
+            accessible theme switching, and client-side persistence written purely with standard
+            browser APIs.
+          </p>
+
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#workbench" id="cta-workbench">
+              Open Token Workbench
+            </a>
+            <a
+              class="btn btn-secondary"
+              href="https://github.com/shali3/static-demo"
+              target="_blank"
+              rel="noopener noreferrer"
+              id="cta-source"
+            >
+              Inspect Source
+            </a>
+          </div>
+
+          <dl class="spec-strip">
+            <div class="spec-item">
+              <dt class="spec-label">Dependencies</dt>
+              <dd class="spec-value" style="margin: 0">0 packages · 3 core files</dd>
+            </div>
+            <div class="spec-item">
+              <dt class="spec-label">Styling</dt>
+              <dd class="spec-value" style="margin: 0">Custom properties &amp; fluid scale</dd>
+            </div>
+            <div class="spec-item">
+              <dt class="spec-label">Hosting</dt>
+              <dd class="spec-value" style="margin: 0">Static delivery on GitHub Pages</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="section" id="workbench" aria-labelledby="workbench-heading">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <p class="section-kicker">01 · Interactive CSS</p>
+              <h2 class="section-title" id="workbench-heading">Live Design Token Workbench</h2>
+              <p class="section-desc">
+                Adjust the controls below to update the page’s CSS custom properties in real time,
+                then copy the generated token snippet.
+              </p>
+            </div>
+          </div>
+
+          <div class="workbench">
+            <div class="panel controls-panel">
+              <div class="control-group">
+                <div class="control-row">
+                  <span class="control-label">Accent Preset</span>
+                  <span class="control-output" id="hue-output">158°</span>
+                </div>
+                <div class="swatch-row" role="group" aria-label="Accent color presets">
+                  <button
+                    type="button"
+                    class="swatch"
+                    id="swatch-forest"
+                    data-hue="158"
+                    aria-label="Forest green"
+                    aria-pressed="true"
+                    style="--swatch-color: hsl(158 45% 28%)"
+                  ></button>
+                  <button
+                    type="button"
+                    class="swatch"
+                    id="swatch-terracotta"
+                    data-hue="14"
+                    aria-label="Terracotta"
+                    aria-pressed="false"
+                    style="--swatch-color: hsl(14 62% 44%)"
+                  ></button>
+                  <button
+                    type="button"
+                    class="swatch"
+                    id="swatch-cobalt"
+                    data-hue="216"
+                    aria-label="Cobalt blue"
+                    aria-pressed="false"
+                    style="--swatch-color: hsl(216 58% 38%)"
+                  ></button>
+                  <button
+                    type="button"
+                    class="swatch"
+                    id="swatch-ochre"
+                    data-hue="38"
+                    aria-label="Warm ochre"
+                    aria-pressed="false"
+                    style="--swatch-color: hsl(38 72% 38%)"
+                  ></button>
+                  <button
+                    type="button"
+                    class="swatch"
+                    id="swatch-slate"
+                    data-hue="195"
+                    aria-label="Deep teal"
+                    aria-pressed="false"
+                    style="--swatch-color: hsl(195 48% 30%)"
+                  ></button>
+                </div>
+                <label class="sr-only" for="hue-slider">Accent hue angle</label>
+                <input
+                  type="range"
+                  id="hue-slider"
+                  min="0"
+                  max="359"
+                  value="158"
+                  aria-label="Accent hue angle"
+                />
+              </div>
+
+              <div class="control-group">
+                <div class="control-row">
+                  <label class="control-label" for="radius-slider">Corner Radius</label>
+                  <output class="control-output" id="radius-output" for="radius-slider">12px</output>
+                </div>
+                <input type="range" id="radius-slider" min="0" max="24" step="2" value="12" />
+              </div>
+
+              <div class="control-group">
+                <div class="control-row">
+                  <label class="control-label" for="scale-slider">Base Type Scale</label>
+                  <output class="control-output" id="scale-output" for="scale-slider">100%</output>
+                </div>
+                <input type="range" id="scale-slider" min="90" max="115" step="5" value="100" />
+              </div>
+
+              <div class="controls-footer">
+                <span class="copy-status" id="workbench-status" aria-live="polite"></span>
+                <button type="button" class="btn btn-ghost" id="reset-tokens-btn">
+                  Reset Defaults
+                </button>
+              </div>
+            </div>
+
+            <div class="panel output-panel">
+              <div class="preview-stage">
+                <div class="preview-header">
+                  <span class="preview-tag">Live Component</span>
+                  <span class="control-output" id="theme-indicator">Light Surface</span>
+                </div>
+                <h3 class="preview-title">Tokens propagate across the whole page</h3>
+                <p class="preview-copy">
+                  Because every component references shared CSS variables, changing one value
+                  harmoniously adapts buttons, borders, radii, and surfaces with zero JavaScript
+                  re-renders.
+                </p>
+                <div class="preview-bar">
+                  <button type="button" class="btn btn-primary" id="preview-ping-btn">
+                    Trigger Feedback
+                  </button>
+                  <button type="button" class="btn btn-secondary" id="copy-css-btn">
+                    Copy CSS Tokens
+                  </button>
+                </div>
+              </div>
+
+              <div class="code-block-header">
+                <span>tokens.css</span>
+                <span id="copy-feedback" aria-live="polite"></span>
+              </div>
+              <pre class="code-pre"><code id="css-code-output"></code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="notes" aria-labelledby="notes-heading">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <p class="section-kicker">02 · Vanilla State</p>
+              <h2 class="section-title" id="notes-heading">Client-Side Scratchpad</h2>
+              <p class="section-desc">
+                A lightweight checklist persisted in <code>localStorage</code>. Add items, filter by
+                status, and reload the page to verify state retention.
+              </p>
+            </div>
+          </div>
+
+          <div class="panel notes-panel">
+            <form class="notes-form" id="notes-form">
+              <label class="sr-only" for="note-input">Add a note</label>
+              <input
+                type="text"
+                class="text-input"
+                id="note-input"
+                placeholder="Write a quick task or note…"
+                maxlength="140"
+                autocomplete="off"
+                required
+              />
+              <button type="submit" class="btn btn-primary" id="add-note-btn">Add Note</button>
+            </form>
+
+            <div class="notes-toolbar">
+              <div class="filter-group" role="group" aria-label="Filter notes">
+                <button
+                  type="button"
+                  class="filter-btn"
+                  id="filter-all"
+                  data-filter="all"
+                  aria-pressed="true"
+                >
+                  All
+                </button>
+                <button
+                  type="button"
+                  class="filter-btn"
+                  id="filter-active"
+                  data-filter="active"
+                  aria-pressed="false"
+                >
+                  Active
+                </button>
+                <button
+                  type="button"
+                  class="filter-btn"
+                  id="filter-done"
+                  data-filter="done"
+                  aria-pressed="false"
+                >
+                  Done
+                </button>
+              </div>
+
+              <div class="notes-meta">
+                <span id="notes-count" aria-live="polite">0 remaining</span>
+                <button type="button" class="btn btn-ghost" id="clear-done-btn">
+                  Clear Done
+                </button>
+              </div>
+            </div>
+
+            <ul class="notes-list" id="notes-list"></ul>
+            <p class="notes-empty" id="notes-empty" hidden>No notes match this filter.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>Built with semantic HTML, vanilla CSS &amp; JS. Press <kbd>T</kbd> to switch theme.</span>
+        <div class="footer-links">
+          <a href="#top">Back to top</a>
+          <a
+            href="https://github.com/shali3/static-demo"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Repository
+          </a>
+        </div>
+      </div>
+    </footer>
+
+    <script src="app.js" defer></script>
+  </body>
+</html>
